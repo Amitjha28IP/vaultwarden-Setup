@@ -31,7 +31,8 @@ check_docker() {
 check_files() {
     echo -e "${YELLOW}📁 Checking required files...${NC}"
     
-    required_files=("docker-compose.yml" ".env" "nginx.conf")
+    required_files=("docker-compose.yml" "nginx.conf")
+    optional_files=(".env" ".env.example")
     
     for file in "${required_files[@]}"; do
         if [ ! -f "$file" ]; then
@@ -39,6 +40,18 @@ check_files() {
             exit 1
         fi
     done
+    
+    # Check for .env file
+    if [ ! -f ".env" ]; then
+        if [ -f ".env.example" ]; then
+            echo -e "${YELLOW}⚠️  .env file not found. Please copy .env.example to .env and configure it.${NC}"
+            echo -e "${BLUE}💡 Run: cp .env.example .env${NC}"
+        else
+            echo -e "${RED}❌ Missing .env file and .env.example not found${NC}"
+        fi
+    else
+        echo -e "${GREEN}✅ .env file found${NC}"
+    fi
     
     echo -e "${GREEN}✅ All required files found${NC}"
     echo ""
@@ -100,8 +113,11 @@ show_next_steps() {
     echo "3. Use admin token from .env file for admin access"
     echo "4. Try creating an account or logging in"
     echo "5. Test Google SSO if configured"
+    echo "6. Test TOTP/2FA setup"
+    echo "7. Test Bitwarden Send for file sharing"
     echo ""
     echo -e "${YELLOW}📋 Use TESTING_CHECKLIST.md for detailed testing${NC}"
+    echo -e "${YELLOW}📖 Read SETUP_GUIDE.md for complete setup instructions${NC}"
     echo ""
 }
 
@@ -130,7 +146,7 @@ main() {
     
     echo -e "${GREEN}🎉 Vaultwarden is ready for testing!${NC}"
     echo ""
-    echo -e "${YELLOW}📖 Read INSTALLATION_GUIDE.md for detailed instructions${NC}"
+    echo -e "${YELLOW}📖 Read SETUP_GUIDE.md for detailed instructions${NC}"
     echo -e "${YELLOW}🧪 Use TESTING_CHECKLIST.md for systematic testing${NC}"
 }
 
